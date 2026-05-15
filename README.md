@@ -2,7 +2,7 @@
 
 AgroEye es una plataforma avanzada de simulación ciber-física diseñada para el monitoreo en tiempo real de ganado y activos agrícolas mediante una flota de drones autónomos operados por IA.
 
-![AgroEye Preview](https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&q=80&w=1200)
+
 
 ## 🚀 Guía de Instalación
 

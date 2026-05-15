@@ -90,25 +90,25 @@ const priorityStyles: Record<NotificationPriority, string> = {
 // Incluye TODOS los tipos de alertas posibles
 // ============================================================
 const DEMO_SCENARIOS: Omit<FloatingNotification, "id" | "timestamp">[] = [
-  // PASO 1: Vaca enferma con FIEBRE (V-005) — temperatura crítica, sin escape
+  // PASO 1: Vaca enferma con FIEBRE (V-005)
   {
     type: "animal",
     priority: "critical",
     title: "⚠ Fiebre Detectada: V-005",
     message: "Temperatura corporal 39.8°C (+1.4°C sobre normal). Animal en reposo prolongado. Intervención veterinaria requerida.",
     location: "Pastizal Sur - Lote 2",
-    coordinates: [-34.610, -58.385],
+    coordinates: [-34.207, -59.535],
     animalId: "V-005",
     scenarioStep: 1,
   },
-  // PASO 2: V-003 queriendo escapar por el Portón Norte — temperatura normal
+  // PASO 2: V-003 queriendo escapar por el Portón Norte
   {
     type: "perimeter",
     priority: "high",
     title: "🚨 Animal Cruzando Perímetro",
     message: "V-003 detectada cruzando límite norte. Portón Norte abierto — riesgo de fuga inminente. Temp. normal 38.2°C.",
     location: "Perímetro Norte — Portón Norte",
-    coordinates: [-34.5943, -58.3782],
+    coordinates: [-34.1913, -59.5282],
     animalId: "V-003",
     scenarioStep: 2,
   },
@@ -119,7 +119,7 @@ const DEMO_SCENARIOS: Omit<FloatingNotification, "id" | "timestamp">[] = [
     title: "Riesgo de Incendio Detectado",
     message: "Indice de sequia critico en Zona Sur. Vegetacion seca + viento 35km/h.",
     location: "Zona Sur - Sector 4",
-    coordinates: [-34.612, -58.375],
+    coordinates: [-34.209, -59.520],
     zoneId: "zona-sur-4",
     scenarioStep: 3,
   },
@@ -130,7 +130,7 @@ const DEMO_SCENARIOS: Omit<FloatingNotification, "id" | "timestamp">[] = [
     title: "Estres Termico - Lote 3",
     message: "Temperatura ambiente 38C. 12 animales agrupados bajo unico arbol.",
     location: "Lote 3 - Zona de Sombra",
-    coordinates: [-34.605, -58.382],
+    coordinates: [-34.202, -59.532],
     zoneId: "lote-3",
     scenarioStep: 4,
   },
@@ -141,7 +141,7 @@ const DEMO_SCENARIOS: Omit<FloatingNotification, "id" | "timestamp">[] = [
     title: "Humedad Suelo Critica",
     message: "Sensor H-007: Humedad 18% (-12% bajo optimo). Riesgo para pastizal.",
     location: "Pastizal Este - Sector 2",
-    coordinates: [-34.600, -58.370],
+    coordinates: [-34.197, -59.515],
     zoneId: "pastizal-este-2",
     scenarioStep: 5,
   },
@@ -152,7 +152,7 @@ const DEMO_SCENARIOS: Omit<FloatingNotification, "id" | "timestamp">[] = [
     title: "Dron: Bateria 23%",
     message: "AgroEye-01 requiere decision inmediata. Mision al 65% completada.",
     location: "Sector Norte - 2.3km de base",
-    coordinates: [-34.595, -58.380],
+    coordinates: [-34.194, -59.525],
     scenarioStep: 6,
   },
 ]

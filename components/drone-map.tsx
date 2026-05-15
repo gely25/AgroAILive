@@ -113,18 +113,18 @@ interface DroneMapProps {
   onExpand?: () => void
 }
 
-const CENTER: [number, number] = [-34.603, -58.380]
-const HANGAR_BASE: [number, number] = [-34.603, -58.390] // Base de operaciones del dron
+const CENTER: [number, number] = [-34.200, -59.530]
+const HANGAR_BASE: [number, number] = [-34.200, -59.540] // Base en campo abierto
 
 const zones: Zone[] = [
   {
     id: "z1",
     name: "Pastizal Norte",
     bounds: [
-      [-34.595, -58.395],
-      [-34.595, -58.375],
-      [-34.600, -58.375],
-      [-34.600, -58.395],
+      [-34.192, -59.545],
+      [-34.192, -59.525],
+      [-34.197, -59.525],
+      [-34.197, -59.545],
     ],
     type: "safe",
     description: "Zona de pastoreo principal - Sin alertas",
@@ -133,10 +133,10 @@ const zones: Zone[] = [
     id: "z2",
     name: "Zona de Riesgo",
     bounds: [
-      [-34.595, -58.375],
-      [-34.595, -58.355],
-      [-34.600, -58.355],
-      [-34.600, -58.375],
+      [-34.192, -59.525],
+      [-34.192, -59.505],
+      [-34.197, -59.505],
+      [-34.197, -59.525],
     ],
     type: "danger",
     description: "Alerta de temperatura elevada detectada",
@@ -145,10 +145,10 @@ const zones: Zone[] = [
     id: "z3",
     name: "Bosque Sur",
     bounds: [
-      [-34.605, -58.395],
-      [-34.605, -58.375],
-      [-34.615, -58.375],
-      [-34.615, -58.395],
+      [-34.202, -59.545],
+      [-34.202, -59.525],
+      [-34.212, -59.525],
+      [-34.212, -59.545],
     ],
     type: "monitored",
     description: "Monitoreo continuo - Vegetacion densa",
@@ -157,10 +157,10 @@ const zones: Zone[] = [
     id: "z4",
     name: "Area de Pastoreo",
     bounds: [
-      [-34.605, -58.375],
-      [-34.605, -58.355],
-      [-34.615, -58.355],
-      [-34.615, -58.375],
+      [-34.202, -59.525],
+      [-34.202, -59.505],
+      [-34.212, -59.505],
+      [-34.212, -59.525],
     ],
     type: "warning",
     description: "Humedad baja - Precaucion",
@@ -169,38 +169,30 @@ const zones: Zone[] = [
 
 const initialLivestock: Livestock[] = [
   // Original animals
-  { id: "V-001", lat: -34.597, lng: -58.390, type: "cow", status: "active", temp: 38.2, avgTemp: 38.0, lastMovement: 2 },
-  { id: "V-002", lat: -34.598, lng: -58.385, type: "cow", status: "resting", temp: 38.5, avgTemp: 38.1, lastMovement: 15 },
-  { id: "V-003", lat: -34.5943, lng: -58.3782, type: "cow", status: "alert", temp: 38.2, avgTemp: 38.1, lastMovement: 1 },
-  { id: "O-001", lat: -34.599, lng: -58.388, type: "sheep", status: "active", temp: 39.0, avgTemp: 38.8, lastMovement: 5 },
-  { id: "V-004", lat: -34.608, lng: -58.390, type: "cow", status: "active", temp: 38.3, avgTemp: 38.2, lastMovement: 3 },
-  { id: "V-005", lat: -34.610, lng: -58.385, type: "cow", status: "alert", temp: 39.8, avgTemp: 38.4, lastMovement: 45 },
-  { id: "O-002", lat: -34.612, lng: -58.380, type: "sheep", status: "resting", temp: 38.9, avgTemp: 38.7, lastMovement: 20 },
-  { id: "V-006", lat: -34.608, lng: -58.368, type: "cow", status: "active", temp: 38.4, avgTemp: 38.3, lastMovement: 4 },
-  { id: "V-007", lat: -34.610, lng: -58.362, type: "cow", status: "active", temp: 38.2, avgTemp: 38.1, lastMovement: 2 },
-  { id: "O-003", lat: -34.612, lng: -58.365, type: "sheep", status: "active", temp: 39.1, avgTemp: 39.0, lastMovement: 8 },
+  { id: "V-001", lat: -34.194, lng: -59.540, type: "cow", status: "active", temp: 38.2, avgTemp: 38.0, lastMovement: 2 },
+  { id: "V-002", lat: -34.195, lng: -59.535, type: "cow", status: "resting", temp: 38.5, avgTemp: 38.1, lastMovement: 15 },
+  { id: "V-003", lat: -34.1913, lng: -59.5282, type: "cow", status: "alert", temp: 38.2, avgTemp: 38.1, lastMovement: 1 },
+  { id: "O-001", lat: -34.196, lng: -59.538, type: "sheep", status: "active", temp: 39.0, avgTemp: 38.8, lastMovement: 5 },
+  { id: "V-004", lat: -34.205, lng: -59.540, type: "cow", status: "active", temp: 38.3, avgTemp: 38.2, lastMovement: 3 },
+  { id: "V-005", lat: -34.207, lng: -59.535, type: "cow", status: "alert", temp: 39.8, avgTemp: 38.4, lastMovement: 45 },
+  { id: "O-002", lat: -34.209, lng: -59.530, type: "sheep", status: "resting", temp: 38.9, avgTemp: 38.7, lastMovement: 20 },
+  { id: "V-006", lat: -34.205, lng: -59.518, type: "cow", status: "active", temp: 38.4, avgTemp: 38.3, lastMovement: 4 },
+  { id: "V-007", lat: -34.207, lng: -59.512, type: "cow", status: "active", temp: 38.2, avgTemp: 38.1, lastMovement: 2 },
+  { id: "O-003", lat: -34.209, lng: -59.515, type: "sheep", status: "active", temp: 39.1, avgTemp: 39.0, lastMovement: 8 },
   
-  // HEAT STRESS CLUSTER - 12 sheep huddled together under a tree at [-34.605, -58.382]
-  { id: "O-010", lat: -34.6050, lng: -58.3820, type: "sheep", status: "alert", temp: 39.6, avgTemp: 38.5, lastMovement: 120 },
-  { id: "O-011", lat: -34.6051, lng: -58.3821, type: "sheep", status: "alert", temp: 39.5, avgTemp: 38.5, lastMovement: 115 },
-  { id: "O-012", lat: -34.6049, lng: -58.3819, type: "sheep", status: "alert", temp: 39.7, avgTemp: 38.5, lastMovement: 110 },
-  { id: "O-013", lat: -34.6052, lng: -58.3818, type: "sheep", status: "alert", temp: 39.4, avgTemp: 38.5, lastMovement: 105 },
-  { id: "O-014", lat: -34.6048, lng: -58.3822, type: "sheep", status: "alert", temp: 39.8, avgTemp: 38.5, lastMovement: 125 },
-  { id: "O-015", lat: -34.6050, lng: -58.3817, type: "sheep", status: "alert", temp: 39.5, avgTemp: 38.5, lastMovement: 118 },
-  { id: "O-016", lat: -34.6051, lng: -58.3819, type: "sheep", status: "alert", temp: 39.6, avgTemp: 38.5, lastMovement: 112 },
-  { id: "O-017", lat: -34.6049, lng: -58.3821, type: "sheep", status: "alert", temp: 39.7, avgTemp: 38.5, lastMovement: 108 },
-  { id: "O-018", lat: -34.6053, lng: -58.3820, type: "sheep", status: "alert", temp: 39.4, avgTemp: 38.5, lastMovement: 114 },
-  { id: "O-019", lat: -34.6047, lng: -58.3820, type: "sheep", status: "alert", temp: 39.9, avgTemp: 38.5, lastMovement: 130 },
-  { id: "O-020", lat: -34.6050, lng: -58.3823, type: "sheep", status: "alert", temp: 39.5, avgTemp: 38.5, lastMovement: 116 },
-  { id: "O-021", lat: -34.6052, lng: -58.3822, type: "sheep", status: "alert", temp: 39.6, avgTemp: 38.5, lastMovement: 122 },
+  // HEAT STRESS CLUSTER
+  { id: "O-010", lat: -34.2020, lng: -59.5320, type: "sheep", status: "alert", temp: 39.6, avgTemp: 38.5, lastMovement: 120 },
+  { id: "O-011", lat: -34.2021, lng: -59.5321, type: "sheep", status: "alert", temp: 39.5, avgTemp: 38.5, lastMovement: 115 },
+  { id: "O-012", lat: -34.2019, lng: -59.5319, type: "sheep", status: "alert", temp: 39.7, avgTemp: 38.5, lastMovement: 110 },
+  { id: "O-013", lat: -34.2022, lng: -59.5318, type: "sheep", status: "alert", temp: 39.4, avgTemp: 38.5, lastMovement: 105 },
 ]
 
 const patrolPoints: [number, number][] = [
-  [-34.597, -58.385],
-  [-34.597, -58.365],
-  [-34.610, -58.365],
-  [-34.610, -58.385],
-  [-34.603, -58.375],
+  [-34.194, -59.535],
+  [-34.194, -59.515],
+  [-34.207, -59.515],
+  [-34.207, -59.535],
+  [-34.200, -59.525],
 ]
 
 const zoneColors: Record<Zone["type"], string> = {
@@ -224,36 +216,36 @@ const tileUrls: Record<MapLayer, string> = {
 
 // Gate markers for geofencing
 const initialGates: GateMarker[] = [
-  { id: "gate-north", lat: -34.594, lng: -58.378, name: "Porton Norte", status: "open", animationProgress: 0 },
-  { id: "gate-south", lat: -34.615, lng: -58.380, name: "Porton Sur", status: "open", animationProgress: 0 },
-  { id: "gate-east", lat: -34.605, lng: -58.355, name: "Porton Este", status: "open", animationProgress: 0 },
+  { id: "gate-north", lat: -34.191, lng: -59.528, name: "Porton Norte", status: "open", animationProgress: 0 },
+  { id: "gate-south", lat: -34.212, lng: -59.530, name: "Porton Sur", status: "open", animationProgress: 0 },
+  { id: "gate-east", lat: -34.202, lng: -59.505, name: "Porton Este", status: "open", animationProgress: 0 },
 ]
 
 // Irrigation zones matching the existing zones
 const irrigationZoneBounds: Record<string, [number, number][]> = {
   "z1": [
-    [-34.595, -58.395],
-    [-34.595, -58.375],
-    [-34.600, -58.375],
-    [-34.600, -58.395],
+    [-34.192, -59.545],
+    [-34.192, -59.525],
+    [-34.197, -59.525],
+    [-34.197, -59.545],
   ],
   "z2": [
-    [-34.595, -58.375],
-    [-34.595, -58.355],
-    [-34.600, -58.355],
-    [-34.600, -58.375],
+    [-34.192, -59.525],
+    [-34.192, -59.505],
+    [-34.197, -59.505],
+    [-34.197, -59.525],
   ],
   "z3": [
-    [-34.605, -58.395],
-    [-34.605, -58.375],
-    [-34.615, -58.375],
-    [-34.615, -58.395],
+    [-34.202, -59.545],
+    [-34.202, -59.525],
+    [-34.212, -59.525],
+    [-34.212, -59.545],
   ],
   "z4": [
-    [-34.605, -58.375],
-    [-34.605, -58.355],
-    [-34.615, -58.355],
-    [-34.615, -58.375],
+    [-34.202, -59.525],
+    [-34.202, -59.505],
+    [-34.212, -59.505],
+    [-34.212, -59.525],
   ],
 }
 
@@ -1589,69 +1581,69 @@ export const DroneMap = forwardRef<DroneMapRef, DroneMapProps>(function DroneMap
             </div>
 
             <div className="absolute top-4 left-4 z-[1000] flex flex-col gap-3 pointer-events-none">
-            <div className="bg-background/95 backdrop-blur-sm rounded-lg p-1.5 border border-border/50 shadow-lg">
-              <div className="flex flex-col gap-1">
-                {[
-                  { key: "satellite" as MapLayer, icon: "S", label: "Satelite" },
-                  { key: "terrain" as MapLayer, icon: "T", label: "Terreno" },
-                  { key: "hybrid" as MapLayer, icon: "H", label: "Hibrido" },
-                ].map((layer) => (
-                  <button
-                    key={layer.key}
-                    onClick={() => setMapLayer(layer.key)}
-                    className={`w-8 h-8 rounded-md text-xs font-bold transition-all ${
-                      mapLayer === layer.key
-                        ? "bg-emerald-500 text-white shadow-md"
-                        : "bg-secondary/80 hover:bg-secondary text-foreground"
-                    }`}
-                    title={layer.label}
-                  >
-                    {layer.icon}
-                  </button>
-                ))}
+              <div className="bg-background/95 backdrop-blur-sm rounded-lg p-1.5 border border-border/50 shadow-lg pointer-events-auto">
+                <div className="flex flex-col gap-1">
+                  {[
+                    { key: "satellite" as MapLayer, icon: "S", label: "Satelite" },
+                    { key: "terrain" as MapLayer, icon: "T", label: "Terreno" },
+                    { key: "hybrid" as MapLayer, icon: "H", label: "Hibrido" },
+                  ].map((layer) => (
+                    <button
+                      key={layer.key}
+                      onClick={() => setMapLayer(layer.key)}
+                      className={`w-8 h-8 rounded-md text-xs font-bold transition-all ${
+                        mapLayer === layer.key
+                          ? "bg-emerald-500 text-white shadow-md"
+                          : "bg-secondary/80 hover:bg-secondary text-foreground"
+                      }`}
+                      title={layer.label}
+                    >
+                      {layer.icon}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            <div className="bg-background/95 backdrop-blur-sm rounded-lg p-1.5 border border-border/50 shadow-lg">
-              <div className="flex flex-col gap-1">
-                <button
-                  onClick={() => setShowZones(!showZones)}
-                  className={`w-8 h-8 rounded-md text-xs transition-all flex items-center justify-center ${
-                    showZones ? "bg-sky-100 text-sky-600" : "bg-secondary/80 text-muted-foreground"
-                  }`}
-                  title="Mostrar zonas"
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="3" y="3" width="18" height="18" rx="2"/>
-                  </svg>
-                </button>
-                <button
-                  onClick={() => setShowLivestock(!showLivestock)}
-                  className={`w-8 h-8 rounded-md text-xs transition-all flex items-center justify-center ${
-                    showLivestock ? "bg-amber-100 text-amber-600" : "bg-secondary/80 text-muted-foreground"
-                  }`}
-                  title="Mostrar ganado"
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                    <circle cx="12" cy="12" r="3"/>
-                    <circle cx="6" cy="8" r="2"/>
-                    <circle cx="18" cy="8" r="2"/>
-                    <circle cx="6" cy="16" r="2"/>
-                    <circle cx="18" cy="16" r="2"/>
-                  </svg>
-                </button>
-                <button
-                  onClick={() => setShowPath(!showPath)}
-                  className={`w-8 h-8 rounded-md text-xs transition-all flex items-center justify-center ${
-                    showPath ? "bg-emerald-100 text-emerald-600" : "bg-secondary/80 text-muted-foreground"
-                  }`}
-                  title="Mostrar ruta"
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 2">
-                    <path d="M3 12h18M12 3v18"/>
-                  </svg>
-                </button>
-              </div>
+              <div className="bg-background/95 backdrop-blur-sm rounded-lg p-1.5 border border-border/50 shadow-lg pointer-events-auto">
+                <div className="flex flex-col gap-1">
+                  <button
+                    onClick={() => setShowZones(!showZones)}
+                    className={`w-8 h-8 rounded-md text-xs transition-all flex items-center justify-center ${
+                      showZones ? "bg-sky-100 text-sky-600" : "bg-secondary/80 text-muted-foreground"
+                    }`}
+                    title="Mostrar zonas"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    </svg>
+                  </button>
+                  <button
+                    onClick={() => setShowLivestock(!showLivestock)}
+                    className={`w-8 h-8 rounded-md text-xs transition-all flex items-center justify-center ${
+                      showLivestock ? "bg-amber-100 text-amber-600" : "bg-secondary/80 text-muted-foreground"
+                    }`}
+                    title="Mostrar ganado"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                      <circle cx="12" cy="12" r="3"/>
+                      <circle cx="6" cy="8" r="2"/>
+                      <circle cx="18" cy="8" r="2"/>
+                      <circle cx="6" cy="16" r="2"/>
+                      <circle cx="18" cy="16" r="2"/>
+                    </svg>
+                  </button>
+                  <button
+                    onClick={() => setShowPath(!showPath)}
+                    className={`w-8 h-8 rounded-md text-xs transition-all flex items-center justify-center ${
+                      showPath ? "bg-emerald-100 text-emerald-600" : "bg-secondary/80 text-muted-foreground"
+                    }`}
+                    title="Mostrar ruta"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 2">
+                      <path d="M3 12h18M12 3v18"/>
+                    </svg>
+                  </button>
+                </div>
               </div>
             </div>
             </>

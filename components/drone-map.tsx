@@ -99,6 +99,7 @@ export interface DroneMapRef {
   triggerDroneSwap: () => void
   closeGate: (gateId: string) => void
   activateIrrigation: (zoneId: string) => void
+  herdAnimal: (animalId: string) => void
 }
 
 interface DroneMapProps {
@@ -1031,6 +1032,60 @@ export const DroneMap = forwardRef<DroneMapRef, DroneMapProps>(function DroneMap
     }, 20000)
   }, [])
 
+  const herdAnimal = useCallback((animalId: string) => {
+    // Move the animal gradually towards the base (Quarantine area)
+    setLivestock(prev => {
+      const animal = prev.find(a => a.id === animalId)
+      if (!animal) return prev
+
+      // Set drone to herd it
+      setDrones(prevDrones => prevDrones.map((d, i) => 
+        i === activeDroneIndex 
+          ? { ...d, status: "inspecting", targetCoords: [animal.lat, animal.lng], mission: "Arreo autonomo activo" }
+          : d
+      ))
+
+      const quarantineCoords = HANGAR_BASE
+      let currentLat = animal.lat
+      let currentLng = animal.lng
+
+      const herdInterval = setInterval(() => {
+        setLivestock(currentLivestock => currentLivestock.map(a => {
+          if (a.id === animalId) {
+            const dlat = quarantineCoords[0] - currentLat
+            const dlng = quarantineCoords[1] - currentLng
+            const distance = Math.sqrt(dlat * dlat + dlng * dlng)
+            
+            if (distance < 0.001) {
+              clearInterval(herdInterval)
+              return { ...a, status: "resting" }
+            }
+            
+            // Move slowly towards quarantine
+            const speed = 0.00008
+            currentLat += (dlat / distance) * speed
+            currentLng += (dlng / distance) * speed
+            
+            return { ...a, lat: currentLat, lng: currentLng }
+          }
+          return a
+        }))
+
+        // Keep drone hovering over the animal as it moves
+        setDrones(prevDrones => prevDrones.map((d, i) => 
+          i === activeDroneIndex 
+            ? { ...d, targetCoords: [currentLat, currentLng] }
+            : d
+        ))
+      }, 100)
+      
+      // Stop after 30 seconds max to prevent infinite loops
+      setTimeout(() => clearInterval(herdInterval), 30000)
+      
+      return prev
+    })
+  }, [activeDroneIndex])
+
   // Expose methods via ref
   useImperativeHandle(ref, () => ({
     sendDroneToCoordinates: (coords: [number, number]) => {
@@ -1060,7 +1115,8 @@ export const DroneMap = forwardRef<DroneMapRef, DroneMapProps>(function DroneMap
     triggerDroneSwap,
     closeGate,
     activateIrrigation,
-  }), [livestock, triggerDroneSwap, closeGate, activateIrrigation, activeDroneIndex])
+    herdAnimal,
+  }), [livestock, triggerDroneSwap, closeGate, activateIrrigation, herdAnimal, activeDroneIndex])
 
   // Handle external irrigation state
   useEffect(() => {

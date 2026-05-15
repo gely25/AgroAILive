@@ -5,7 +5,7 @@ import {
   X, Crosshair, Thermometer, Navigation, Signal, Battery, 
   Plane, Target, Lock, Unlock, Video, ZoomIn, ZoomOut,
   Activity, Gauge, Compass, AlertTriangle, CheckCircle, RefreshCw,
-  Home, Eye, ArrowLeftRight, Droplets
+  Home, Eye, ArrowLeftRight, Droplets, Radio
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import dynamic from "next/dynamic"
@@ -222,6 +222,9 @@ export function InspectionCameraView({
   const [droneSwapInitiated, setDroneSwapInitiated] = useState(false)
   const [drone1Position, setDrone1Position] = useState({ x: 75, y: 30 }) // Starts in field
   const [drone2Position, setDrone2Position] = useState({ x: 15, y: 85 }) // Starts at base
+  
+  // Observation state
+  const [observationActive, setObservationActive] = useState(false)
 
   // Map-first view state - show map overview before zooming to camera
   const [viewPhase, setViewPhase] = useState<"map" | "transitioning" | "camera">("map")
@@ -2126,6 +2129,68 @@ export function InspectionCameraView({
               <div className="flex items-center justify-center gap-2 py-4 bg-emerald-500/20 border border-emerald-500/50 rounded-lg">
                 <CheckCircle className="h-5 w-5 text-emerald-400" />
                 <span className="text-emerald-400 font-bold text-sm">Riego Activado ✓</span>
+              </div>
+            )}
+          </>
+        )}
+
+        {/* LIVESTOCK Actions */}
+        {target.type === "animal" && (
+          <>
+            <div className="p-3 bg-amber-500/10 backdrop-blur border border-amber-500/30 rounded-lg space-y-3">
+              <div className="flex items-center gap-2">
+                <Eye className="h-4 w-4 text-amber-400" />
+                <span className="text-amber-400 font-mono text-xs font-bold">CONTROL ANIMAL</span>
+              </div>
+              <div className="space-y-2">
+                <div className="flex justify-between text-xs">
+                  <span className="text-gray-400">ID Animal:</span>
+                  <span className="text-amber-400 font-mono">{target.id}</span>
+                </div>
+                <div className="flex justify-between text-xs">
+                  <span className="text-gray-400">Estado:</span>
+                  <span className={observationActive ? "text-amber-400 font-bold" : "text-rose-400 font-bold"}>
+                    {observationActive ? "EN OBSERVACIÓN" : "ALERTA ACTIVA"}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {!observationActive ? (
+              <button
+                onClick={() => {
+                  setObservationActive(true)
+                  if (onExecuteAction) {
+                    onExecuteAction("mark_observation", target.id)
+                  }
+                }}
+                disabled={actionExecuting}
+                className="w-full flex flex-col items-center justify-center gap-1 py-3 bg-amber-500/20 hover:bg-amber-500/40 border border-amber-500/50 rounded-lg transition-all duration-200 disabled:opacity-50"
+              >
+                <div className="flex items-center gap-2">
+                  <Eye className="h-5 w-5 text-amber-400" />
+                  <span className="text-amber-400 font-bold text-sm">Marcar en Observación</span>
+                </div>
+                <span className="text-amber-300/70 text-[10px]">Registrar para auditoría médica</span>
+              </button>
+            ) : (
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 py-2 px-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+                  <Eye className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+                  <span className="text-amber-400 text-xs font-medium">Animal en observación registrado</span>
+                </div>
+                <button
+                  onClick={() => {
+                    if (onExecuteAction) {
+                      onExecuteAction("go_to_audit", target.id)
+                    }
+                  }}
+                  className="w-full flex items-center justify-center gap-2 py-3 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 rounded-lg transition-all duration-200 group"
+                >
+                  <Activity className="h-4 w-4 text-emerald-400" />
+                  <span className="text-emerald-400 font-bold text-sm">Revisar en Auditoría</span>
+                  <span className="text-emerald-400 group-hover:translate-x-1 transition-transform">→</span>
+                </button>
               </div>
             )}
           </>

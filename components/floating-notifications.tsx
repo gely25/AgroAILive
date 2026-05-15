@@ -42,6 +42,7 @@ interface FloatingNotificationsProps {
   onToggleSimulation?: () => void
   gatesClosed?: string[]
   irrigationActive?: boolean
+  livestockResolvedId?: string | null
 }
 
 const notificationConfig: Record<NotificationType, { icon: typeof Flame; gradient: string; border: string }> = {
@@ -174,7 +175,8 @@ export function FloatingNotifications({
   simulationPaused = false,
   onToggleSimulation,
   gatesClosed = [],
-  irrigationActive = false
+  irrigationActive = false,
+  livestockResolvedId = null
 }: FloatingNotificationsProps) {
   const [notifications, setNotifications] = useState<FloatingNotification[]>([])
   const [isHovered, setIsHovered] = useState<string | null>(null)
@@ -225,6 +227,16 @@ export function FloatingNotifications({
     }
   }, [irrigationActive, notifications, markAsResolved])
 
+  // Escuchar resolución externa de ganado (desde Auditoría)
+  useEffect(() => {
+    if (livestockResolvedId) {
+      const animalAlert = notifications.find(n => n.type === "animal" && n.animalId === livestockResolvedId)
+      if (animalAlert) {
+        markAsResolved(animalAlert.id)
+      }
+    }
+  }, [livestockResolvedId, notifications, markAsResolved])
+
 
   // Lanzar primer escenario al montar
   useEffect(() => {
@@ -254,10 +266,10 @@ export function FloatingNotifications({
     setCurrentScenarioStep(prev => prev + 1)
   }, [currentScenarioStep])
 
-  // Delay de calma entre escenarios (5 segundos)
+  // Delay de calma entre escenarios (2 segundos)
   useEffect(() => {
     if (calmDelayActive && !simulationPaused) {
-      setCalmCountdown(5)
+      setCalmCountdown(2)
       const interval = setInterval(() => {
         setCalmCountdown(prev => {
           if (prev <= 1) {
@@ -619,8 +631,8 @@ export function FloatingNotifications({
                       </button>
                     )}
 
-                    {/* Boton Derecho: RESOLVER (accion directa) - Oculto para perimeter y ambientales para forzar inspección */}
-                    {notification.type !== "perimeter" && notification.type !== "temperature" && notification.type !== "humidity" && notification.type !== "fire" && (
+                    {/* Boton Derecho: RESOLVER (accion directa) - Oculto para perimeter, ambientales y animal (usa flujo de auditoría) */}
+                    {notification.type !== "perimeter" && notification.type !== "temperature" && notification.type !== "humidity" && notification.type !== "fire" && notification.type !== "animal" && (
                       <button
                         onClick={() => executeAction(notification, resolveConfig.action, resolveConfig.label)}
                         className={cn(

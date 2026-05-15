@@ -13,7 +13,6 @@ import { SettingsView } from "@/components/settings-view"
 import { LivestockManagement } from "@/components/livestock-management"
 import { FloatingNotifications, type SystemAction } from "@/components/floating-notifications"
 import { InspectionCameraView, type InspectionTarget } from "@/components/inspection-camera-view"
-import { AlertsAuditView } from "@/components/alerts-audit-view"
 import { Badge } from "@/components/ui/badge"
 import {
   Thermometer,
@@ -82,7 +81,7 @@ const initialAlerts: Alert[] = [
   },
 ]
 
-type Tab = "dashboard" | "map" | "alerts" | "livestock" | "history" | "settings"
+type Tab = "dashboard" | "map" | "alerts" | "livestock" | "settings"
 
 export default function AgroEyeApp() {
   const [activeTab, setActiveTab] = useState<Tab>("dashboard")
@@ -90,6 +89,7 @@ export default function AgroEyeApp() {
   const [highlightedAnimalId, setHighlightedAnimalId] = useState<string | null>(null)
   const [historyFilter, setHistoryFilter] = useState<string | null>(null)
   const droneMapRef = useRef<DroneMapRef>(null)
+  const [auditFilter, setAuditFilter] = useState<string | null>(null)
   const [envData, setEnvData] = useState<EnvData>({
     temperature: 35,
     humidity: 22,
@@ -106,6 +106,9 @@ export default function AgroEyeApp() {
     droneDeployed: null as string | null,
     gatesClosed: [] as string[],
   })
+
+  // State to sync Audit resolutions with Simulation notifications
+  const [livestockResolvedId, setLivestockResolvedId] = useState<string | null>(null)
 
   // Inspection mode state
   const [inspectionMode, setInspectionMode] = useState<{
@@ -235,7 +238,7 @@ export default function AgroEyeApp() {
 
   const handleViewAnimalHistory = useCallback((animalId: string) => {
     setHistoryFilter(animalId)
-    setActiveTab("history")
+    setActiveTab("alerts")
   }, [])
 
   // Sistema bidireccional: Respuesta a acciones de notificaciones
@@ -470,6 +473,13 @@ export default function AgroEyeApp() {
       droneMapRef.current?.activateIrrigation(targetId || "zone-sur")
     } else if (action === "swap_drone" || action === "return_drone") {
       droneMapRef.current?.triggerDroneSwap()
+    } else if (action === "herd_animal" && targetId) {
+      droneMapRef.current?.herdAnimal(targetId)
+    } else if (action === "go_to_audit" && targetId) {
+      // Close camera and navigate to Auditoría filtered by this animal
+      setInspectionMode({ active: false, target: null })
+      setAuditFilter(targetId)
+      setActiveTab("alerts")
     }
   }, [])
 
@@ -515,6 +525,7 @@ export default function AgroEyeApp() {
         onToggleSimulation={() => setSimulationPaused(prev => !prev)}
         gatesClosed={systemStatus.gatesClosed}
         irrigationActive={systemStatus.irrigationActive}
+        livestockResolvedId={livestockResolvedId}
       />
 
       {/* Header */}
@@ -579,9 +590,8 @@ export default function AgroEyeApp() {
           {[
             { id: "dashboard" as Tab, label: "Panel Principal", icon: Activity },
             { id: "map" as Tab, label: "Mapa en Vivo", icon: Satellite },
-            { id: "alerts" as Tab, label: "Alertas", icon: Flame, badge: newAlertsCount },
+            { id: "alerts" as Tab, label: "Auditoría de Alertas", icon: Flame, badge: newAlertsCount },
             { id: "livestock" as Tab, label: "Mi Ganado", icon: PawPrint },
-            { id: "history" as Tab, label: "Historial", icon: History },
             { id: "settings" as Tab, label: "Configuracion", icon: Thermometer },
           ].map((item) => {
             const Icon = item.icon
@@ -738,7 +748,18 @@ export default function AgroEyeApp() {
         )}
 
         {activeTab === "alerts" && (
-          <AlertsAuditView alerts={alerts} />
+          <HistoryView 
+            filterAnimalId={auditFilter || historyFilter}
+            onClearFilter={() => {
+              setAuditFilter(null)
+              setHistoryFilter(null)
+            }}
+            onResolveAlert={(animalId) => {
+              setLivestockResolvedId(animalId)
+              // Reset after a delay so it can be triggered again if needed
+              setTimeout(() => setLivestockResolvedId(null), 1000)
+            }}
+          />
         )}
 
         {activeTab === "livestock" && (
@@ -747,13 +768,6 @@ export default function AgroEyeApp() {
               handleNavigateToMap(coords, animalId)
             }}
             onViewHistory={handleViewAnimalHistory}
-          />
-        )}
-
-        {activeTab === "history" && (
-          <HistoryView 
-            filterAnimalId={historyFilter}
-            onClearFilter={() => setHistoryFilter(null)}
           />
         )}
 

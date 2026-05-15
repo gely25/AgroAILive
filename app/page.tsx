@@ -125,6 +125,14 @@ export default function AgroEyeApp() {
   // Simulation control state
   const [simulationPaused, setSimulationPaused] = useState(false)
 
+  // Real Hardware Simulation Settings
+  const [globalSettings, setGlobalSettings] = useState({
+    flightAltitude: 120,
+    tempThreshold: 39.2,
+    returnHomeBattery: 20,
+    smartIrrigation: true,
+  })
+
   const updateData = useCallback(() => {
     setIsUpdating(true)
 
@@ -740,9 +748,12 @@ export default function AgroEyeApp() {
               onViewHistory={handleViewAnimalHistory}
               targetCoordinates={targetCoordinates}
               highlightedAnimalId={highlightedAnimalId}
-              irrigationActive={systemStatus.irrigationActive}
+              irrigationActive={globalSettings.smartIrrigation}
               irrigationZone={systemStatus.irrigationZone}
               gatesClosed={systemStatus.gatesClosed}
+              flightAltitude={globalSettings.flightAltitude}
+              tempThreshold={globalSettings.tempThreshold}
+              simulationPaused={simulationPaused}
             />
           </div>
         )}
@@ -772,12 +783,14 @@ export default function AgroEyeApp() {
         )}
 
         {activeTab === "settings" && (
-                  <SettingsView 
-                    simulationPaused={simulationPaused}
-                    onToggleSimulation={() => setSimulationPaused(prev => !prev)}
-                    onResetSimulation={() => window.location.reload()}
-                  />
-                )}
+          <SettingsView 
+            simulationPaused={simulationPaused}
+            onToggleSimulation={() => setSimulationPaused(prev => !prev)}
+            onResetSimulation={() => window.location.reload()}
+            settings={globalSettings}
+            onUpdateSettings={(newSettings) => setGlobalSettings(prev => ({ ...prev, ...newSettings }))}
+          />
+        )}
       </main>
 
       {/* Mobile Navigation */}

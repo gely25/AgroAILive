@@ -60,17 +60,22 @@ interface SettingsViewProps {
   simulationPaused?: boolean
   onToggleSimulation?: () => void
   onResetSimulation?: () => void
+  settings: {
+    flightAltitude: number
+    tempThreshold: number
+    returnHomeBattery: number
+    smartIrrigation: boolean
+  }
+  onUpdateSettings: (settings: Partial<SettingsViewProps["settings"]>) => void
 }
 
 export function SettingsView({ 
   simulationPaused = false, 
   onToggleSimulation,
-  onResetSimulation
+  onResetSimulation,
+  settings,
+  onUpdateSettings
 }: SettingsViewProps) {
-  const [altitud, setAltitud] = useState([120])
-  const [bateriaRetorno, setBateriaRetorno] = useState([20])
-  const [tempUmbral, setTempUmbral] = useState([39.2])
-
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-10">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -112,11 +117,11 @@ export function SettingsView({
                       <Gauge className="h-4 w-4 text-muted-foreground" />
                       Altitud de Patrullaje
                     </label>
-                    <span className="text-sm font-mono font-bold text-primary">{altitud}m</span>
+                    <span className="text-sm font-mono font-bold text-primary">{settings.flightAltitude}m</span>
                   </div>
                   <Slider 
-                    value={altitud} 
-                    onValueChange={setAltitud} 
+                    value={[settings.flightAltitude]} 
+                    onValueChange={(val) => onUpdateSettings({ flightAltitude: val[0] })} 
                     max={300} 
                     min={50} 
                     step={10}
@@ -131,11 +136,11 @@ export function SettingsView({
                       <Zap className="h-4 w-4 text-muted-foreground" />
                       Umbral RTH (Return to Home)
                     </label>
-                    <span className="text-sm font-mono font-bold text-amber-600">{bateriaRetorno}%</span>
+                    <span className="text-sm font-mono font-bold text-amber-600">{settings.returnHomeBattery}%</span>
                   </div>
                   <Slider 
-                    value={bateriaRetorno} 
-                    onValueChange={setBateriaRetorno} 
+                    value={[settings.returnHomeBattery]} 
+                    onValueChange={(val) => onUpdateSettings({ returnHomeBattery: val[0] })} 
                     max={40} 
                     min={10} 
                     step={1}
@@ -183,11 +188,11 @@ export function SettingsView({
                       <p className="text-xs text-muted-foreground text-emerald-800/70">Umbral para detección de estrés térmico o fiebre</p>
                     </div>
                   </div>
-                  <span className="text-lg font-mono font-black text-emerald-600">{tempUmbral}°C</span>
+                  <span className="text-lg font-mono font-black text-emerald-600">{settings.tempThreshold}°C</span>
                 </div>
                 <Slider 
-                  value={tempUmbral} 
-                  onValueChange={setTempUmbral} 
+                  value={[settings.tempThreshold]} 
+                  onValueChange={(val) => onUpdateSettings({ tempThreshold: val[0] })} 
                   max={42} 
                   min={37} 
                   step={0.1}
@@ -195,12 +200,21 @@ export function SettingsView({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <ConfigToggle 
-                  icon={CloudRain} 
-                  title="Riego Inteligente" 
-                  description="Activar aspersores si humedad < 20%"
-                  defaultChecked
-                />
+                <div className="flex items-center justify-between p-3 rounded-xl bg-secondary/20 hover:bg-secondary/40 transition-all border border-border/50">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-background shadow-sm">
+                      <CloudRain className="h-4 w-4 text-blue-500" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold">Riego Inteligente</p>
+                      <p className="text-[11px] text-muted-foreground">Activar aspersores automáticos</p>
+                    </div>
+                  </div>
+                  <Switch 
+                    checked={settings.smartIrrigation} 
+                    onCheckedChange={(val) => onUpdateSettings({ smartIrrigation: val })} 
+                  />
+                </div>
                 <ConfigToggle 
                   icon={Settings2} 
                   title="Auto-Triage AI" 

@@ -109,6 +109,8 @@ interface DroneMapProps {
   irrigationActive?: boolean
   irrigationZone?: string | null
   gatesClosed?: string[]
+  flightAltitude?: number
+  tempThreshold?: number
   isPreview?: boolean
   onExpand?: () => void
 }
@@ -809,7 +811,7 @@ function BaseMarkerComponent({ position }: { position: [number, number] }) {
 }
 
 export const DroneMap = forwardRef<DroneMapRef, DroneMapProps>(function DroneMap(
-  { onViewHistory, targetCoordinates, highlightedAnimalId: externalHighlightedId, irrigationActive, irrigationZone, gatesClosed = [], isPreview = false, onExpand },
+  { onViewHistory, targetCoordinates, highlightedAnimalId: externalHighlightedId, irrigationActive, irrigationZone, gatesClosed = [], flightAltitude, tempThreshold, simulationPaused = false, isPreview = false, onExpand },
   ref
 ) {
   const [mounted, setMounted] = useState(false)
@@ -1110,6 +1112,29 @@ export const DroneMap = forwardRef<DroneMapRef, DroneMapProps>(function DroneMap
     herdAnimal,
   }), [livestock, triggerDroneSwap, closeGate, activateIrrigation, herdAnimal, activeDroneIndex])
 
+  // Sync external hardware settings
+  useEffect(() => {
+    if (flightAltitude !== undefined) {
+      setDrones(prev => prev.map((d, i) => 
+        i === activeDroneIndex ? { ...d, altitude: flightAltitude } : d
+      ))
+    }
+  }, [flightAltitude, activeDroneIndex])
+
+  useEffect(() => {
+    if (tempThreshold !== undefined) {
+      setLivestock(prev => prev.map(animal => {
+        const isFever = animal.temp > tempThreshold
+        if (isFever) return { ...animal, status: "alert" }
+        // Si ya no tiene fiebre, lo volvemos a activo/descanso a menos que sea una alerta especial (como V-003 que es por perímetro)
+        if (animal.status === "alert" && !isFever && animal.id !== "V-003") {
+          return { ...animal, status: animal.type === "cow" ? "active" : "resting" }
+        }
+        return animal
+      }))
+    }
+  }, [tempThreshold])
+
   // Handle external irrigation state
   useEffect(() => {
     if (irrigationActive && irrigationZone) {
@@ -1171,6 +1196,36 @@ export const DroneMap = forwardRef<DroneMapRef, DroneMapProps>(function DroneMap
     if (!mounted) return
 
     const interval = setInterval(() => {
+      // Return to base if simulation is paused
+      if (simulationPaused) {
+        setDrones(prev => prev.map((drone, index) => {
+          if (index === activeDroneIndex && drone.status !== "returning") {
+            return { ...drone, status: "returning", mission: "PAUSA: Regresando a base" }
+          }
+          
+          if (drone.status === "returning") {
+            const dlat = HANGAR_BASE[0] - drone.lat
+            const dlng = HANGAR_BASE[1] - drone.lng
+            const distance = Math.sqrt(dlat * dlat + dlng * dlng)
+            
+            if (distance < 0.0005) {
+              return { ...drone, mission: "SISTEMA PAUSADO", speed: 0, altitude: 0 }
+            }
+            
+            const speed = 0.00025
+            return {
+              ...drone,
+              lat: drone.lat + (dlat / distance) * speed,
+              lng: drone.lng + (dlng / distance) * speed,
+              speed: 20,
+              altitude: Math.max(20, drone.altitude - 1),
+            }
+          }
+          return drone
+        }))
+        return
+      }
+
       setDrones(prev => prev.map((drone, index) => {
         // Only move active drone or drones that are swapping/returning
         if (index !== activeDroneIndex && drone.status !== "swapping" && drone.status !== "returning") {
@@ -1255,13 +1310,14 @@ export const DroneMap = forwardRef<DroneMapRef, DroneMapProps>(function DroneMap
         }
 
         const speed = 0.00015
+        const targetAltitude = flightAltitude || 120
         return {
           ...drone,
           lat: drone.lat + (dlat / distance) * speed,
           lng: drone.lng + (dlng / distance) * speed,
           battery: Math.max(0, drone.battery - 0.003),
           speed: 10 + Math.random() * 8,
-          altitude: 115 + Math.floor(Math.random() * 15),
+          altitude: targetAltitude + (Math.random() * 4 - 2), // Slight wobble around the target altitude
           signalStrength: Math.random() > 0.95 ? "weak" : "strong",
         }
       }))
@@ -1272,7 +1328,7 @@ export const DroneMap = forwardRef<DroneMapRef, DroneMapProps>(function DroneMap
 
   // Livestock movement
   useEffect(() => {
-    if (!mounted) return
+    if (!mounted || simulationPaused) return
     const interval = setInterval(() => {
       setLivestock(prev => prev.map(animal => ({
         ...animal,
